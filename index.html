@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Birthday Calculator</title>
+<style>
+:root{--bg:#f4f6fb;--card:#ffffff;--text:#1f2430;--muted:#5b6475;--accent:#2563eb;--accent-text:#ffffff;--border:#d6dbe6;--error:#b42318;--ok-bg:#eef4ff}
+@media (prefers-color-scheme: dark){:root{--bg:#11151d;--card:#1b212c;--text:#e8ecf3;--muted:#a3adbf;--accent:#5b8def;--accent-text:#0b0f16;--border:#2e3646;--error:#ff8a80;--ok-bg:#1f2a3d}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;inline-size:100%;max-inline-size:420px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+h1{margin:0 0 .25rem;font-size:1.6rem}
+p.sub{margin:0 0 1.5rem;color:var(--muted)}
+label{display:block;font-weight:600;margin-block-end:.5rem}
+input[type=date]{inline-size:100%;padding:.7rem .8rem;font-size:1rem;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+button{margin-block-start:1rem;inline-size:100%;padding:.8rem;font-size:1rem;font-weight:600;border:0;border-radius:10px;background:var(--accent);color:var(--accent-text);cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.error{color:var(--error);margin-block-start:.75rem;min-block-size:1.2em}
+.result{margin-block-start:1.25rem;padding:1rem;border-radius:12px;background:var(--ok-bg);display:none}
+.result.show{display:block}
+.result p{margin:.35rem 0}
+.big{font-size:1.4rem;font-weight:700}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>🎂 Birthday Calculator</h1>
+  <p class="sub">Enter your date of birth to see your age and how long until your next birthday.</p>
+  <form id="dobForm" novalidate>
+    <label for="dob">Date of birth</label>
+    <input type="date" id="dob" name="dob" required>
+    <button type="submit">Calculate</button>
+    <div class="error" id="error" role="alert"></div>
+  </form>
+  <section class="result" id="result" aria-live="polite">
+    <p class="big" id="age"></p>
+    <p id="detail"></p>
+    <p id="weekday"></p>
+    <p id="next"></p>
+  </section>
+</main>
+<script>
+(function () {
+  var form = document.getElementById('dobForm');
+  var input = document.getElementById('dob');
+  var errorEl = document.getElementById('error');
+  var resultEl = document.getElementById('result');
+  var today = new Date(); today.setHours(0,0,0,0);
+  input.max = today.toISOString().slice(0,10);
+
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    errorEl.textContent = '';
+    resultEl.classList.remove('show');
+    if (!input.value) { errorEl.textContent = 'Please enter your date of birth.'; return; }
+    var parts = input.value.split('-').map(Number);
+    var dob = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isNaN(dob.getTime())) { errorEl.textContent = 'That date is not valid.'; return; }
+    if (dob > today) { errorEl.textContent = 'Your date of birth cannot be in the future.'; return; }
+    if (parts[0] < 1900) { errorEl.textContent = 'Please enter a year from 1900 onward.'; return; }
+
+    var years = today.getFullYear() - dob.getFullYear();
+    var months = today.getMonth() - dob.getMonth();
+    var days = today.getDate() - dob.getDate();
+    if (days < 0) { months--; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+    if (months < 0) { years--; months += 12; }
+
+    var totalDays = Math.round((today - dob) / 86400000);
+    var next = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+    if (next < today) next.setFullYear(today.getFullYear() + 1);
+    var untilNext = Math.round((next - today) / 86400000);
+    var weekday = dob.toLocaleDateString('en-US', { weekday: 'long' });
+
+    document.getElementById('age').textContent = 'You are ' + plural(years, 'year') + ' old';
+    document.getElementById('detail').textContent = 'Exactly ' + plural(years, 'year') + ', ' + plural(months, 'month') + ' and ' + plural(days, 'day') + ' (' + totalDays.toLocaleString('en-US') + ' days in total).';
+    document.getElementById('weekday').textContent = 'You were born on a ' + weekday + '.';
+    document.getElementById('next').textContent = untilNext === 0 ? '🎉 Happy birthday! It\u2019s today!' : 'Your next birthday is in ' + plural(untilNext, 'day') + '.';
+    resultEl.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
